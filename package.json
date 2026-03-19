@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Gọi Món F&B — Thủy Tiên Pickleball</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green:  #2ECC71;
+  --amber:  #F39C12;
+  --red:    #E74C3C;
+  --bg:     #0D1117;
+  --bg2:    #161B22;
+  --bg3:    #21262D;
+  --border: #30363D;
+  --text:   #E6EDF3;
+  --text2:  #8B949E;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+body {
+  font-family:'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: 160px; /* space for floating cart */
+}
+
+/* ── HEADER ── */
+header {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 0 1rem;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(8px);
+}
+.logo {
+  font-family:'Barlow Condensed', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: var(--amber);
+}
+.logo span { color: var(--text); }
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--text2);
+}
+.court-badge {
+  background: rgba(243,156,18,0.15);
+  border: 1px solid rgba(243,156,18,0.35);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--amber);
+}
+
+/* ── HERO BANNER ── */
+.hero-banner {
+  background: linear-gradient(135deg, rgba(243,156,18,0.12) 0%, rgba(46,204,113,0.06) 100%);
+  border-bottom: 1px solid rgba(243,156,18,0.15);
+  padding: 1.25rem 1rem 1rem;
+  text-align: center;
+}
+.hero-banner h1 {
+  font-family:'Barlow Condensed', sans-serif;
+  font-size: 2rem;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.hero-banner h1 span { color: var(--amber); }
+.hero-banner p {
+  font-size: 0.82rem;
+  color: var(--text2);
+  margin-bottom: 0.75rem;
+}
+
+/* Court / table picker */
+.court-picker {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+.court-pill {
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1.5px solid var(--border);
+  background: var(--bg3);
+  color: var(--text2);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+}
+.court-pill:hover { border-color: var(--amber); color: var(--amber); }
+.court-pill.active {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: #000;
+}
+.court-pill.playing {
+  border-color: rgba(46,204,113,0.6);
+  color: var(--green);
+  position: relative;
+}
+.court-pill.playing::after {
+  content: '●';
+  font-size: 0.45rem;
+  color: var(--green);
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  line-height: 1;
+}
+.court-pill.active.playing {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: #000;
+}
+
+/* ── CATEGORY TABS ── */
+.cat-tabs-wrap {
+  position: sticky;
+  top: 60px;
+  z-index: 90;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 0 0.75rem;
+}
+.cat-tabs {
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.cat-tabs::-webkit-scrollbar { display: none; }
+.cat-tab {
+  flex-shrink: 0;
+  padding: 12px 16px;
+  border: none;
+  background: transparent;
+  color: var(--text2);
+  font-family:'DM Sans', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.cat-tab:hover { color: var(--amber); }
+.cat-tab.active { color: var(--amber); border-bottom-color: var(--amber); }
+
+/* ── PRODUCT GRID ── */
+.products-section {
+  padding: 1rem 0.75rem 0;
+}
+.section-title {
+  font-family:'Barlow Condensed', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--text2);
+  margin-bottom: 0.75rem;
+  padding-left: 2px;
+  text-transform: uppercase;
+}
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 0.65rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width: 400px) {
+  .product-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (min-width: 600px) {
+  .product-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+}
+@media (min-width: 900px) {
+  .product-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+}
+
+.product-card {
+  background: var(--bg2);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 0.7rem 0.5rem 0.65rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+}
+.product-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(243,156,18,0.06), transparent);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.product-card:hover { border-color: var(--amber); transform: translateY(-2px); box-shadow: 0 4px 16px rgba(243,156,18,0.12); }
+.product-card:hover::before { opacity: 1; }
+.product-card:active { transform: scale(0.96); }
+.product-card.in-cart { border-color: var(--amber); background: rgba(243,156,18,0.06); }
+
+.product-icon { font-size: 2.2rem; display: block; margin-bottom: 6px; line-height: 1; }
+.product-name { font-size: 0.85rem; font-weight: 600; color: var(--text); margin-bottom: 3px; line-height: 1.3; }
+.product-price { font-size: 0.78rem; color: var(--amber); font-weight: 700; }
+.product-desc  { font-size: 0.72rem; color: var(--text2); margin-top: 2px; }
+
+/* Qty badge */
+.qty-badge {
+  position: absolute;
+  top: -7px; right: -7px;
+  background: var(--amber);
+  color: #000;
+  font-size: 0.68rem;
+  font-weight: 800;
+  min-width: 22px; height: 22px;
+  border-radius: 11px;
+  padding: 0 4px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+
+/* Qty controls on card (shows when in cart) */
+.card-qty-ctrl {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+.product-card.in-cart .card-qty-ctrl { display: flex; }
+.product-card.in-cart .product-price  { display: none; }
+.qty-btn {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(243,156,18,0.5);
+  background: rgba(243,156,18,0.1);
+  color: var(--amber);
+  font-size: 1.1rem; font-weight: 700;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.1s;
+  line-height: 1;
+}
+.qty-btn:hover { background: var(--amber); color: #000; }
+.qty-num { font-weight: 800; font-size: 1rem; color: var(--text); min-width: 20px; text-align: center; }
+
+/* Empty state */
+.empty-cat {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text2);
+  font-size: 0.9rem;
+}
+
+/* ── FLOATING CART ── */
+.floating-cart {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  z-index: 200;
+  padding: 0 0.75rem 0.75rem;
+  background: linear-gradient(to top, var(--bg) 70%, transparent);
+  pointer-events: none;
+}
+.floating-cart-inner {
+  pointer-events: all;
+}
+.cart-summary-bar {
+  background: var(--bg2);
+  border: 1px solid rgba(243,156,18,0.3);
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.cart-summary-bar:hover { background: rgba(243,156,18,0.05); }
+.cart-count-badge {
+  background: var(--amber);
+  color: #000;
+  border-radius: 8px;
+  padding: 3px 9px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.cart-summary-text { font-size: 0.85rem; color: var(--text2); flex: 1; }
+.cart-total-text { font-family:'Barlow Condensed', sans-serif; font-size: 1.2rem; font-weight: 700; color: var(--amber); white-space: nowrap; }
+.cart-chevron { color: var(--text2); font-size: 0.9rem; }
+
+.cart-submit-btn {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, #F39C12, #E67E22);
+  color: #000;
+  border: none;
+  border-radius: 12px;
+  font-family:'DM Sans', sans-serif;
+  font-weight: 800;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 20px rgba(243,156,18,0.35);
+}
+.cart-submit-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(243,156,18,0.45); }
+.cart-submit-btn:active { transform: scale(0.98); }
+.cart-submit-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+/* ── CART DRAWER ── */
+.cart-drawer-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(4px);
+  z-index: 300;
+}
+.cart-drawer-overlay.show { display: block; }
+
+.cart-drawer {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  border-radius: 20px 20px 0 0;
+  z-index: 301;
+  padding: 0 1rem 1rem;
+  max-height: 80vh;
+  overflow-y: auto;
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.34,1.2,0.64,1);
+}
+.cart-drawer.show { transform: translateY(0); }
+.drawer-handle {
+  width: 40px; height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 12px auto 1rem;
+}
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.drawer-title {
+  font-family:'Barlow Condensed', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+.drawer-close {
+  background: var(--bg3);
+  border: none;
+  color: var(--text2);
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.cart-item-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.cart-item-icon { font-size: 1.5rem; flex-shrink: 0; }
+.cart-item-info { flex: 1; min-width: 0; }
+.cart-item-name { font-size: 0.9rem; font-weight: 600; color: var(--text); }
+.cart-item-price { font-size: 0.78rem; color: var(--amber); margin-top: 1px; }
+.cart-item-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.ci-btn {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(243,156,18,0.4);
+  background: rgba(243,156,18,0.08);
+  color: var(--amber);
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.1s;
+}
+.ci-btn:hover { background: var(--amber); color: #000; }
+.ci-qty { font-weight: 700; min-width: 22px; text-align: center; font-size: 0.95rem; }
+.ci-sub { font-weight: 700; color: var(--amber); min-width: 72px; text-align: right; font-size: 0.85rem; }
+
+/* Note field */
+.note-field {
+  margin-top: 1rem;
+}
+.note-field label {
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.8px;
+  color: var(--text2); display: block; margin-bottom: 6px; text-transform: uppercase;
+}
+.note-field textarea {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  padding: 8px 10px;
+  font-family:'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  resize: none;
+  box-sizing: border-box;
+  transition: border-color 0.15s;
+}
+.note-field textarea:focus { outline: none; border-color: var(--amber); }
+
+/* Cart total in drawer */
+.drawer-total-box {
+  background: rgba(243,156,18,0.07);
+  border: 1px solid rgba(243,156,18,0.2);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  margin: 0.75rem 0;
+}
+.drawer-total-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--text2);
+  margin-bottom: 4px;
+}
+.drawer-total-main {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+.drawer-total-main span:last-child { color: var(--amber); font-family:'Barlow Condensed', sans-serif; font-size: 1.5rem; letter-spacing: 0.5px; }
+
+/* ── SUCCESS SCREEN ── */
+.success-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: var(--bg);
+  z-index: 500;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 2rem;
+}
+.success-overlay.show { display: flex; }
+.success-icon-wrap {
+  width: 90px; height: 90px;
+  background: linear-gradient(135deg, rgba(46,204,113,0.2), rgba(46,204,113,0.05));
+  border: 2px solid rgba(46,204,113,0.4);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.5rem;
+  margin-bottom: 1.5rem;
+  animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes popIn {
+  from { transform: scale(0.4); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+.success-title {
+  font-family:'Barlow Condensed', sans-serif;
+  font-size: 2.2rem; font-weight: 900;
+  letter-spacing: 0.5px;
+  margin-bottom: 0.4rem;
+}
+.success-title span { color: var(--green); }
+.success-sub { color: var(--text2); font-size: 0.9rem; margin-bottom: 1.5rem; line-height: 1.6; }
+.order-confirm-box {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1rem 1.25rem;
+  width: 100%;
+  max-width: 340px;
+  text-align: left;
+  margin-bottom: 1.5rem;
+}
+.ocb-row {
+  display: flex; justify-content: space-between;
+  font-size: 0.85rem;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.ocb-row:last-child { border-bottom: none; }
+.ocb-label { color: var(--text2); }
+.ocb-val { font-weight: 600; color: var(--text); }
+.order-id-big {
+  font-family:'Barlow Condensed', sans-serif;
+  font-size: 2.5rem; font-weight: 900;
+  color: var(--amber);
+  letter-spacing: 2px;
+  margin-bottom: 0.25rem;
+}
+.order-new-btn {
+  padding: 13px 32px;
+  background: linear-gradient(135deg, #F39C12, #E67E22);
+  color: #000;
+  border: none;
+  border-radius: 12px;
+  font-family:'DM Sans', sans-serif;
+  font-weight: 800;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.order-new-btn:hover { transform: translateY(-1px); }
+
+/* ── NOTIFICATION ── */
+.toast {
+  position: fixed;
+  top: 70px; left: 50%; transform: translateX(-50%);
+  background: var(--bg2);
+  border: 1px solid var(--green);
+  border-radius: 10px;
+  padding: 10px 20px;
+  font-size: 0.88rem;
+  z-index: 600;
+  white-space: nowrap;
+  animation: slideDown 0.3s ease;
+  pointer-events: none;
+}
+@media (max-width: 480px) {
+  .toast { left: 1rem; right: 1rem; transform: none; white-space: normal; }
+}
+@keyframes slideDown {
+  from { opacity:0; transform: translateX(-50%) translateY(-10px); }
+  to   { opacity:1; transform: translateX(-50%) translateY(0); }
+}
+
+/* Responsive adjustments */
+@media (min-width: 768px) {
+  .products-section { max-width: 900px; margin: 0 auto; }
+  .floating-cart { max-width: 600px; left: 50%; right: auto; transform: translateX(-50%); width: 100%; }
+  .cart-drawer { max-width: 480px; left: 50%; right: auto; transform: translateX(-50%) translateY(100%); }
+  .cart-drawer.show { transform: translateX(-50%) translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="logo">🥤 F&B <span>ORDER</span></div>
+  <div class="header-right">
+    <span id="headerCourtBadge" class="court-badge" style="display:none"></span>
+    <button onclick="document.getElementById('fnbCustDebugPanel').style.display=document.getElementById('fnbCustDebugPanel').style.display==='none'?'block':'none';if(document.getElementById('fnbCustDebugPanel').style.display==='block')fnbCustDebugTest()"
+      style="padding:4px 10px;border-radius:6px;border:1px solid rgba(243,156,18,0.35);background:transparent;color:#F39C12;cursor:pointer;font-size:0.72rem;line-height:1.2">
+      🔧
+    </button>
+    <span style="font-size:1.2rem">🏓</span>
+  </div>
+</header>
+
+<!-- Debug panel — F&B Customer App -->
+<div id="fnbCustDebugPanel" style="display:none;background:#161B22;border:1px solid rgba(243,156,18,0.3);border-radius:10px;padding:1rem;margin:0.75rem 1rem;font-size:0.8rem">
+  <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.8px;color:#F39C12;margin-bottom:0.75rem">🔧 DEBUG — KIỂM TRA KẾT NỐI GAS</div>
+  <div id="fnbCustDebugLog" style="font-family:'Courier New',monospace;font-size:0.72rem;color:#8B949E;line-height:1.8;max-height:220px;overflow-y:auto"></div>
+  <div style="margin-top:0.75rem;display:flex;gap:0.5rem;flex-wrap:wrap">
+    <button onclick="fnbCustDebugTest()" style="padding:6px 14px;border-radius:6px;border:1px solid #F39C12;background:rgba(243,156,18,0.1);color:#F39C12;cursor:pointer;font-size:0.78rem;font-weight:600">▶ Chạy test</button>
+    <button onclick="document.getElementById('fnbCustDebugLog').innerHTML=''" style="padding:6px 14px;border-radius:6px;border:1px solid #30363D;background:transparent;color:#8B949E;cursor:pointer;font-size:0.78rem">🗑 Xóa log</button>
+    <button onclick="document.getElementById('fnbCustDebugPanel').style.display='none'" style="padding:6px 14px;border-radius:6px;border:1px solid #30363D;background:transparent;color:#8B949E;cursor:pointer;font-size:0.78rem">✕ Đóng</button>
+  </div>
+</div>
+
+<!-- ── HERO ── -->
+<div class="hero-banner">
+  <h1>GỌI MÓN <span>TẠI SÂN</span></h1>
+  <p id="venueSub">Thủy Tiên Pickleball · Nhơn Trạch, Đồng Nai</p>
+  <!-- Chọn sân / bàn -->
+  <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.8px;color:var(--text2);margin-bottom:8px;text-transform:uppercase">Bạn đang ở sân nào?</div>
+  <div class="court-picker" id="courtPicker">
+    <button class="court-pill" onclick="selectCourt('Sân 1',this)">Sân 1</button>
+    <button class="court-pill" onclick="selectCourt('Sân 2',this)">Sân 2</button>
+    <button class="court-pill" onclick="selectCourt('Sân 3',this)">Sân 3</button>
+    <button class="court-pill" onclick="selectCourt('Sân 4',this)">Sân 4</button>
+    <button class="court-pill" onclick="selectCourt('Sân 5',this)">Sân 5</button>
+    <button class="court-pill" onclick="selectCourt('Khu vực khác',this)">Khu vực khác</button>
+  </div>
+</div>
+
+<!-- ── CATEGORY TABS ── -->
+<div class="cat-tabs-wrap">
+  <div class="cat-tabs" id="catTabs">
+    <button class="cat-tab active" onclick="filterCat('all',this)">🍽 Tất cả</button>
+    <button class="cat-tab" onclick="filterCat('drink',this)">🥤 Nước uống</button>
+    <button class="cat-tab" onclick="filterCat('food',this)">🍜 Đồ ăn</button>
+    <button class="cat-tab" onclick="filterCat('rental',this)">🎽 Thuê đồ</button>
+    <button class="cat-tab" onclick="filterCat('other',this)">📦 Khác</button>
+  </div>
+</div>
+
+<!-- ── PRODUCTS ── -->
+<div class="products-section">
+  <div id="productsWrap"></div>
+</div>
+
+<!-- ── FLOATING CART ── -->
+<div class="floating-cart" id="floatingCart" style="display:none">
+  <div class="floating-cart-inner">
+    <div class="cart-summary-bar" onclick="openDrawer()">
+      <span class="cart-count-badge" id="floatCartCount">0 món</span>
+      <span class="cart-summary-text" id="floatCartItems">Xem giỏ hàng</span>
+      <span class="cart-total-text" id="floatCartTotal">0đ</span>
+      <span class="cart-chevron">▲</span>
+    </div>
+    <button class="cart-submit-btn" id="submitBtn" onclick="openDrawer()">
+      🛒 Xem giỏ & Đặt món
+    </button>
+  </div>
+</div>
+
+<!-- ── CART DRAWER ── -->
+<div class="cart-drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="drawer-handle"></div>
+  <div class="drawer-header">
+    <div class="drawer-title">🛒 GIỎ HÀNG <span style="color:var(--amber)" id="drawerCourtLabel"></span></div>
+    <button class="drawer-close" onclick="closeDrawer()">✕</button>
+  </div>
+
+  <!-- Items list -->
+  <div id="drawerItemsList"></div>
+
+  <!-- Note -->
+  <div class="note-field">
+    <label>📝 Ghi chú cho quán</label>
+    <textarea id="orderNote" rows="2" placeholder="Ít đá, không đường, thêm topping..."></textarea>
+  </div>
+
+  <!-- Total -->
+  <div class="drawer-total-box" id="drawerTotalBox">
+    <div class="drawer-total-row">
+      <span id="drawerItemCount">0 món</span>
+      <span></span>
+    </div>
+    <div class="drawer-total-main">
+      <span>Tổng cộng</span>
+      <span id="drawerTotal">0đ</span>
+    </div>
+  </div>
+
+  <!-- Submit -->
+  <button class="cart-submit-btn" id="drawerSubmitBtn" onclick="submitOrder()" style="box-shadow:none">
+    📨 Gửi order cho quán
+  </button>
+  <p style="text-align:center;color:var(--text2);font-size:0.75rem;margin-top:8px">
+    Nhân viên sẽ mang đồ đến sân của bạn
+  </p>
+</div>
+
+<!-- ── SUCCESS SCREEN ── -->
+<div class="success-overlay" id="successScreen">
+  <div class="success-icon-wrap">✅</div>
+  <div class="order-id-big" id="successOrderId">#FNB0000</div>
+  <div class="success-title">ĐẶT MÓN <span>THÀNH CÔNG!</span></div>
+  <div class="success-sub">
+    Nhân viên sẽ mang đồ đến <strong id="successCourt" style="color:var(--amber)"></strong><br>
+    trong vài phút. Vui lòng chờ tại sân nhé!
+  </div>
+  <div class="order-confirm-box" id="successOrderBox"></div>
+  <button class="order-new-btn" onclick="resetForNewOrder()">➕ Đặt thêm món</button>
+</div>
+
+<script>
+// ══ CONFIG ══
+const VENUE_NAME  = 'THỦY TIÊN PICKLEBALL';
+const VENUE_ADDR  = 'Nhơn Trạch, Đồng Nai';
+const VENUE_PHONE = '0889 398 931';
+
+// ⚡ API proxy — tất cả request qua /api/sheet (không còn GAS hoặc Supabase trực tiếp)
+const API_BASE = '/api/sheet';
+
+async function _apiGet(action, params) {
+  const p = new URLSearchParams({ action, ...params });
+  const r = await fetch(API_BASE + '?' + p.toString());
+  if (!r.ok) throw new Error('API ' + r.status);
+  return r.json();
+}
+async function _apiPost(action, data) {
+  const r = await fetch(API_BASE + '?action=' + action, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  if (!r.ok) throw new Error('API POST ' + r.status);
+  return r.json();
+}
+
+// ══ STATE ══
+let fnbItems     = [];
+let cart         = {};   // { itemId: qty }
+let selectedCourt = '';
+let currentCat   = 'all';
+let _playingCourts = new Set(); // sân đang có người chơi
+
+// ══ ACTIVE BOOKINGS — lấy sân đang chơi để highlight court picker ══
+async function _fetchActivePlaying() {
+  try {
+    const today = new Date().toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'}).split('/').reverse().join('-');
+    let rows = [];
+    try {
+      const payload = await _apiGet('readJson', { date: today });
+      rows = Array.isArray(payload) ? payload : (payload.bookings||[]);
+    } catch(e) {
+    }
+    const now=new Date(), nowMin=now.getHours()*60+now.getMinutes();
+    _playingCourts = new Set();
+    rows.forEach(b => {
+      const startH=parseInt(b.startHour)||0, dur=parseFloat(b.duration)||1;
+      if (nowMin >= startH*60 && nowMin < startH*60+Math.round(dur*60)) {
+        const c=(b.court||'').trim(); if(c) _playingCourts.add(c);
+      }
+    });
+    _applyPlayingToCourts();
+  } catch(e) { /* silent */ }
+}
+
+function _applyPlayingToCourts() {
+  document.querySelectorAll('.court-pill').forEach(pill => {
+    const court = pill.textContent.trim().replace('●','').trim();
+    if (_playingCourts.has(court)) {
+      pill.classList.add('playing');
+      // Thêm tooltip
+      pill.title = '🟢 Đang có người chơi';
+    } else {
+      pill.classList.remove('playing');
+      pill.title = '';
+    }
+  });
+}
+
+// ══ LOAD F&B ITEMS ══
+// Đọc từ localStorage (được đồng bộ từ trang admin)
+// Fallback về danh sách mặc định nếu chưa có
+// DEFAULT_ITEMS chỉ dùng khi OFFLINE hoàn toàn và không có cache
+// Bình thường menu luôn lấy từ Sheet (readFnbMenu)
+const DEFAULT_ITEMS = [];
+
+function loadItems(forceRefresh = false) {
+  // 1. Hiển thị ngay từ localStorage cache (chỉ để UI không bị trắng trong lúc fetch)
+  // Cache chỉ hiển thị tạm — luôn bị overwrite bởi Sheet thực tế ngay sau đó
+  try {
+    const cached  = localStorage.getItem('fnbItems');
+    const cacheTs = parseInt(localStorage.getItem('fnbItemsTs') || '0');
+    const age     = Date.now() - cacheTs; // ms
+    // Dùng cache tạm nếu còn mới (<10 phút) — chỉ để tránh màn hình trắng
+    if (cached && age < 600000) {
+      const parsed = JSON.parse(cached);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        fnbItems = parsed.filter(x => x.active !== false);
+        renderProducts();
+      }
+    } else {
+      // Cache quá cũ hoặc không có → xóa để tránh hiện menu cũ
+      localStorage.removeItem('fnbItems');
+      localStorage.removeItem('fnbItemsTs');
+    }
+  } catch(e) {}
+
+  // 2. LUÔN fetch từ Sheet để đồng bộ mới nhất (không skip dù cache còn mới)
+  _fetchMenuFromSheet();
+}
+
+function _fetchMenuFromSheet() {
+  // Supabase primary
+  _apiGet('readFnbMenu', { customerOnly: 'true' })
+    .then(data => {
+      if (Array.isArray(data) && data.length > 0) {
+        localStorage.setItem('fnbItems', JSON.stringify(data));
+        localStorage.setItem('fnbItemsTs', Date.now().toString());
+        fnbItems = data.filter(x => x.active !== false);
+        renderProducts();
+      }
+    })
+    .catch(() => {
+      if (!fnbItems || !fnbItems.length) { fnbItems = DEFAULT_ITEMS; renderProducts(); }
+    });
+}
+
+// _fetchMenuFromGAS() đã được xóa — tất cả qua /api/sheet proxy
+
+function _showMenuUpdateToast() {
+  // Hiện thông báo nhỏ khi menu được cập nhật
+  const toast = document.createElement('div');
+  toast.textContent = '🔄 Menu đã được cập nhật';
+  toast.style.cssText = `
+    position:fixed;bottom:80px;left:50%;transform:translateX(-50%);
+    background:rgba(46,204,113,0.9);color:#000;padding:8px 18px;
+    border-radius:20px;font-size:0.85rem;font-weight:600;z-index:9999;
+    animation:fadeIn 0.3s ease`;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2500);
+}
+
+// BroadcastChannel — nhận update từ admin tab
+try {
+  const _bc = new BroadcastChannel('fnb_menu_update');
+  _bc.onmessage = function(e) {
+    if (e.data && e.data.type === 'menu_update') {
+      // Admin vừa lưu menu mới — reload ngay
+      _fetchMenuFromSheet();
+    }
+  };
+} catch(_) {}
+
+// Storage event — nhận update khi admin lưu localStorage (cùng domain)
+window.addEventListener('storage', function(e) {
+  if (e.key === 'fnbItemsTs') {
+    // Timestamp thay đổi → admin đã lưu menu mới
+    _fetchMenuFromSheet();
+  }
+});
+
+// Gửi order — tất cả qua /api/sheet proxy
+async function _pushOrderToScript(order) {
+  try {
+    const result = await _apiPost('submitFnbOrder', {
+      bookingId: order.bookingId || null,
+      items:     order.items,
+      total:     Number(order.total) || 0,
+      court:     order.court || '',
+      note:      order.note  || '',
+    });
+    return !!(result && result.success);
+  } catch(e) {
+    console.warn('[FNB] submitFnbOrder error:', e.message);
+    return false;
+  }
+}
+
+// ══ COURT SELECTION ══
+function selectCourt(court, btn) {
+  selectedCourt = court;
+  document.querySelectorAll('.court-pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+
+  const badge = document.getElementById('headerCourtBadge');
+  badge.textContent = court;
+  badge.style.display = '';
+
+  const drawerLabel = document.getElementById('drawerCourtLabel');
+  if (drawerLabel) drawerLabel.textContent = '— ' + court;
+
+  showToast('📍 Đã chọn ' + court);
+}
+
+// ══ CATEGORY FILTER ══
+function filterCat(cat, btn) {
+  currentCat = cat;
+  document.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderProducts();
+}
+
+// ══ RENDER PRODUCTS ══
+function renderProducts() {
+  const wrap = document.getElementById('productsWrap');
+  if (!wrap) return;
+
+  const catMap = {
+    all:    { label: '🍽 Tất cả món',     items: fnbItems },
+    drink:  { label: '🥤 Nước uống',      items: fnbItems.filter(x => x.cat === 'drink') },
+    food:   { label: '🍜 Đồ ăn',          items: fnbItems.filter(x => x.cat === 'food') },
+    rental: { label: '🎽 Thuê dụng cụ',   items: fnbItems.filter(x => x.cat === 'rental') },
+    other:  { label: '📦 Khác',            items: fnbItems.filter(x => x.cat === 'other') },
+  };
+
+  if (currentCat !== 'all') {
+    const { label, items } = catMap[currentCat] || catMap.all;
+    if (!items.length) {
+      wrap.innerHTML = `<div class="empty-cat">Không có mặt hàng nào trong danh mục này</div>`;
+      return;
+    }
+    wrap.innerHTML = renderGroup(label, items);
+    return;
+  }
+
+  // Show all, grouped by category
+  const cats = [
+    { key:'drink',  label:'🥤 Nước uống' },
+    { key:'food',   label:'🍜 Đồ ăn' },
+    { key:'rental', label:'🎽 Thuê dụng cụ' },
+    { key:'other',  label:'📦 Khác' },
+  ];
+
+  let html = '';
+  const hasAll = fnbItems.length > 0;
+  if (!hasAll) {
+    // Phân biệt: đang tải lần đầu vs đã fetch xong nhưng menu trống
+    const alreadyFetched = localStorage.getItem('fnbItemsTs');
+    wrap.innerHTML = alreadyFetched
+      ? `<div class="empty-cat">📭 Thực đơn chưa có mặt hàng nào.<br><small style="color:var(--text-muted)">Quản lý chưa cập nhật thực đơn.</small></div>`
+      : `<div class="empty-cat">⏳ Đang tải thực đơn...</div>`;
+    return;
+  }
+
+  cats.forEach(c => {
+    const items = fnbItems.filter(x => x.cat === c.key);
+    if (items.length) html += renderGroup(c.label, items);
+  });
+
+  // Items without category
+  const uncategorized = fnbItems.filter(x => !['drink','food','rental','other'].includes(x.cat));
+  if (uncategorized.length) html += renderGroup('📦 Khác', uncategorized);
+
+  wrap.innerHTML = html || `<div class="empty-cat">Chưa có mặt hàng nào</div>`;
+}
+
+function renderGroup(label, items) {
+  return `
+    <div class="section-title">${label}</div>
+    <div class="product-grid">
+      ${items.map(item => renderCard(item)).join('')}
+    </div>`;
+}
+
+function renderCard(item) {
+  const qty    = cart[item.id] || 0;
+  const inCart = qty > 0;
+  // Ưu tiên ảnh upload, fallback về emoji icon
+  const imgHtml = (item.img && item.img.length > 10)
+    ? `<img src="${item.img}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;margin-bottom:4px;display:block;margin-left:auto;margin-right:auto"
+        onerror="this.style.display='none';this.nextElementSibling.style.display='block'">`
+      + `<span class="product-icon" style="display:none">${item.icon || '📦'}</span>`
+    : `<span class="product-icon">${item.icon || '📦'}</span>`;
+  return `
+    <div class="product-card ${inCart ? 'in-cart' : ''}" id="card-${item.id}" onclick="cardClick('${item.id}',event)">
+      ${qty > 0 ? `<div class="qty-badge">${qty}</div>` : ''}
+      ${imgHtml}
+      <div class="product-name">${item.name}</div>
+      <div class="product-price">${item.price.toLocaleString('vi-VN')}đ</div>
+      <div class="card-qty-ctrl" onclick="event.stopPropagation()">
+        <button class="qty-btn" onclick="changeQty('${item.id}',-1)">−</button>
+        <span class="qty-num">${qty}</span>
+        <button class="qty-btn" onclick="changeQty('${item.id}',1)">+</button>
+      </div>
+    </div>`;
+}
+
+// ══ CART LOGIC ══
+function cardClick(id, e) {
+  const qty = cart[id] || 0;
+  if (qty === 0) {
+    // First tap: add 1
+    cart[id] = 1;
+    updateCardUI(id);
+    updateFloatingCart();
+    // Haptic feedback on mobile
+    if (navigator.vibrate) navigator.vibrate(30);
+  }
+  // If already in cart, clicks handled by qty buttons
+}
+
+function changeQty(id, delta) {
+  const newQty = (cart[id] || 0) + delta;
+  if (newQty <= 0) {
+    delete cart[id];
+  } else {
+    cart[id] = newQty;
+  }
+  updateCardUI(id);
+  updateFloatingCart();
+}
+
+function updateCardUI(id) {
+  const card = document.getElementById('card-' + id);
+  if (!card) return;
+  const qty = cart[id] || 0;
+  const inCart = qty > 0;
+
+  card.className = 'product-card ' + (inCart ? 'in-cart' : '');
+
+  // Update badge
+  let badge = card.querySelector('.qty-badge');
+  if (inCart) {
+    if (!badge) { badge = document.createElement('div'); badge.className = 'qty-badge'; card.appendChild(badge); }
+    badge.textContent = qty;
+  } else {
+    if (badge) badge.remove();
+  }
+
+  // Update qty num in ctrl
+  const qtyNum = card.querySelector('.qty-num');
+  if (qtyNum) qtyNum.textContent = qty;
+
+  // Show/hide price vs ctrl
+  const priceEl  = card.querySelector('.product-price');
+  const ctrlEl   = card.querySelector('.card-qty-ctrl');
+  if (priceEl) priceEl.style.display  = inCart ? 'none' : '';
+  if (ctrlEl)  ctrlEl.style.display   = inCart ? 'flex' : 'none';
+}
+
+function updateFloatingCart() {
+  const entries = Object.entries(cart).filter(([,q]) => q > 0);
+  const totalQty = entries.reduce((s,[,q]) => s + q, 0);
+  const totalPrice = entries.reduce((s,[id,q]) => {
+    const item = fnbItems.find(x => x.id === id);
+    return s + (item ? item.price * q : 0);
+  }, 0);
+
+  const fc = document.getElementById('floatingCart');
+  if (totalQty === 0) {
+    if (fc) fc.style.display = 'none';
+    return;
+  }
+  if (fc) fc.style.display = '';
+
+  const names = entries.slice(0,2).map(([id]) => fnbItems.find(x=>x.id===id)?.name || '').filter(Boolean);
+  const moreCount = entries.length - 2;
+
+  document.getElementById('floatCartCount').textContent  = totalQty + ' món';
+  document.getElementById('floatCartItems').textContent  = names.join(', ') + (moreCount > 0 ? ` +${moreCount}` : '');
+  document.getElementById('floatCartTotal').textContent  = totalPrice.toLocaleString('vi-VN') + 'đ';
+}
+
+// ══ DRAWER ══
+function openDrawer() {
+  renderDrawer();
+  document.getElementById('drawerOverlay').classList.add('show');
+  document.getElementById('cartDrawer').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeDrawer() {
+  document.getElementById('drawerOverlay').classList.remove('show');
+  document.getElementById('cartDrawer').classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+function renderDrawer() {
+  const entries = Object.entries(cart).filter(([,q]) => q > 0);
+  const list = document.getElementById('drawerItemsList');
+  const totalBox = document.getElementById('drawerTotalBox');
+  const submitBtn = document.getElementById('drawerSubmitBtn');
+  const countEl = document.getElementById('drawerItemCount');
+  const totalEl = document.getElementById('drawerTotal');
+
+  let totalQty = 0, totalPrice = 0;
+
+  if (!entries.length) {
+    list.innerHTML = `<div style="text-align:center;padding:2rem;color:var(--text2);font-size:0.9rem">Giỏ hàng trống</div>`;
+    if (totalBox) totalBox.style.display = 'none';
+    if (submitBtn) submitBtn.disabled = true;
+    return;
+  }
+
+  list.innerHTML = entries.map(([id, qty]) => {
+    const item = fnbItems.find(x => x.id === id);
+    if (!item) return '';
+    const sub = item.price * qty;
+    totalQty  += qty;
+    totalPrice += sub;
+    return `
+      <div class="cart-item-row">
+        <span class="cart-item-icon">${item.icon}</span>
+        <div class="cart-item-info">
+          <div class="cart-item-name">${item.name}</div>
+          <div class="cart-item-price">${item.price.toLocaleString('vi-VN')}đ / cái</div>
+        </div>
+        <div class="cart-item-ctrl">
+          <button class="ci-btn" onclick="changeQty('${id}',-1);renderDrawer()">−</button>
+          <span class="ci-qty">${qty}</span>
+          <button class="ci-btn" onclick="changeQty('${id}',1);renderDrawer()">+</button>
+        </div>
+        <span class="ci-sub">${sub.toLocaleString('vi-VN')}đ</span>
+      </div>`;
+  }).join('');
+
+  if (totalBox) totalBox.style.display = '';
+  if (countEl)  countEl.textContent  = totalQty + ' món';
+  if (totalEl)  totalEl.textContent  = totalPrice.toLocaleString('vi-VN') + 'đ';
+  if (submitBtn) submitBtn.disabled = false;
+}
+
+// ══ SUBMIT ORDER ══
+function submitOrder() {
+  const entries = Object.entries(cart).filter(([,q]) => q > 0);
+  if (!entries.length) { showToast('⚠️ Chưa có món nào trong giỏ'); return; }
+  if (!selectedCourt) { showToast('⚠️ Vui lòng chọn sân của bạn'); closeDrawer(); return; }
+
+  const note = document.getElementById('orderNote')?.value || '';
+  const now  = new Date();
+  const timeStr = now.toLocaleTimeString('vi-VN', { hour:'2-digit', minute:'2-digit' });
+  const orderId = 'F' + now.getFullYear().toString().slice(-2)
+                + String(now.getMonth()+1).padStart(2,'0')
+                + String(now.getDate()).padStart(2,'0')
+                + '-' + Math.floor(Math.random()*9000+1000);
+
+  let total = 0;
+  const items = entries.map(([id, qty]) => {
+    const item = fnbItems.find(x => x.id === id);
+    if (!item) return null;
+    total += item.price * qty;
+    return { id, name: item.name, icon: item.icon, price: item.price, qty };
+  }).filter(Boolean);
+
+  // Build success screen
+  const successOrderId = document.getElementById('successOrderId');
+  const successCourt   = document.getElementById('successCourt');
+  const successBox     = document.getElementById('successOrderBox');
+
+  if (successOrderId) successOrderId.textContent = '#' + orderId;
+  if (successCourt)   successCourt.textContent   = selectedCourt;
+  if (successBox) {
+    successBox.innerHTML = `
+      <div class="ocb-row"><span class="ocb-label">Mã order</span><span class="ocb-val" style="color:var(--amber)">#${orderId}</span></div>
+      <div class="ocb-row"><span class="ocb-label">Sân</span><span class="ocb-val">${selectedCourt}</span></div>
+      <div class="ocb-row"><span class="ocb-label">Thời gian</span><span class="ocb-val">${timeStr}</span></div>
+      ${items.map(i => `
+        <div class="ocb-row">
+          <span class="ocb-label">${i.icon} ${i.name}</span>
+          <span class="ocb-val">×${i.qty} — ${(i.price*i.qty).toLocaleString('vi-VN')}đ</span>
+        </div>`).join('')}
+      <div class="ocb-row" style="border-top:1px solid var(--border);padding-top:8px;margin-top:4px">
+        <span class="ocb-label" style="font-weight:700">Tổng cộng</span>
+        <span class="ocb-val" style="color:var(--amber);font-size:1.05rem">${total.toLocaleString('vi-VN')}đ</span>
+      </div>
+      ${note ? `<div class="ocb-row"><span class="ocb-label">Ghi chú</span><span class="ocb-val">${note}</span></div>` : ''}`;
+  }
+
+  closeDrawer();
+  document.getElementById('successScreen').classList.add('show');
+  if (navigator.vibrate) navigator.vibrate([50, 30, 50]);
+
+  // Gửi order lên Apps Script (bất đồng bộ, không chặn UI)
+  _pushOrderToScript({
+    orderId:      orderId,
+    bookingId:    null,
+    court:        selectedCourt,
+    customerName: '',
+    items,
+    total,
+    note,
+  }).then(ok => {
+    if (!ok) showToast('⚠️ Gửi order thất bại — vui lòng báo nhân viên');
+  });
+
+  // Reset cart (không reset court để dễ đặt thêm)
+  cart = {};
+  updateFloatingCart();
+}
+
+function resetForNewOrder() {
+  cart = {};
+  document.getElementById('successScreen').classList.remove('show');
+  document.getElementById('orderNote').value = '';
+  renderProducts();
+  updateFloatingCart();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ══ TOAST ══
+function showToast(msg, duration = 2500) {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), duration);
+}
+
+// ══ INIT ══
+document.addEventListener('DOMContentLoaded', () => {
+  loadItems();
+  renderProducts();
+
+  // Auto-detect court from URL param ?court=San1
+  const params = new URLSearchParams(location.search);
+  const courtParam = params.get('court');
+  if (courtParam) {
+    const pill = [...document.querySelectorAll('.court-pill')]
+      .find(p => p.textContent.trim().toLowerCase() === courtParam.toLowerCase());
+    if (pill) pill.click();
+  }
+
+  // Fetch sân đang chơi và highlight
+  _fetchActiveCourts();
+
+  // Tự động reload menu mỗi 60s để nhận updates từ admin
+  setInterval(() => {
+    const ts  = parseInt(localStorage.getItem('fnbItemsTs') || '0');
+    const age = Date.now() - ts;
+    if (age > 30000) _fetchMenuFromSheet();
+  }, 60000);
+
+  // Refresh sân đang chơi mỗi 2 phút
+  setInterval(_fetchActiveCourts, 120000);
+});
+
+// ── Fetch bookings để biết sân nào đang có người chơi ──
+async function _fetchActiveCourts() {
+  try {
+    const today = new Date().toLocaleDateString('vi-VN', {
+      day: '2-digit', month: '2-digit', year: 'numeric'
+    }); // dd/mm/yyyy
+    // Thử qua proxy trước (nếu cùng domain Netlify), fallback GAS trực tiếp
+    let rows = [];
+    try {
+      const r = await fetch('/api/sheet?action=readJson&date=' + encodeURIComponent(today));
+      if (r.ok) {
+        const payload = await r.json();
+        rows = Array.isArray(payload) ? payload : (payload.bookings || []);
+      }
+    } catch(_) {}
+
+    if (!rows.length) return;
+
+    // Xác định sân đang chơi theo phút hiện tại
+    const now    = new Date();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const playingCourts = new Set();
+
+    rows.forEach(b => {
+      if (b.status === 'cancelled') return;
+      const startH   = parseInt(b.startHour) || 0;
+      const dur      = parseFloat(b.duration) || 1;
+      const startMin = startH * 60;
+      const endMin   = startMin + Math.round(dur * 60);
+      if (nowMin >= startMin && nowMin < endMin) {
+        playingCourts.add((b.court || '').trim());
+      }
+    });
+
+    // Highlight các pill đang chơi
+    document.querySelectorAll('.court-pill').forEach(pill => {
+      const name = pill.textContent.replace('●','').trim();
+      if (playingCourts.has(name)) {
+        pill.classList.add('playing');
+        pill.title = '🟢 Đang có người chơi';
+      } else {
+        pill.classList.remove('playing');
+        pill.title = '';
+      }
+    });
+
+    // Nếu chưa chọn sân và có đúng 1 sân đang chơi → auto-select
+    if (!selectedCourt && playingCourts.size === 1) {
+      const courtName = [...playingCourts][0];
+      const pill = [...document.querySelectorAll('.court-pill')]
+        .find(p => p.textContent.replace('●','').trim() === courtName);
+      if (pill) pill.click();
+    }
+  } catch(e) {
+    console.warn('[FNB] _fetchActiveCourts:', e.message);
+  }
+}
+
+// Nhận update từ admin cùng tab browser (storage event)
+window.addEventListener('storage', e => {
+  if (e.key === 'fnbItemsTs') {
+    // Admin vừa save menu mới → reload ngay
+    _fetchMenuFromSheet();
+  }
+  if (e.key === 'fnbItems') {
+    loadItems(true);
+    renderProducts();
+  }
+});
+
+// ═══ F&B CUSTOMER APP DEBUG ═══
+async function fnbCustDebugTest() {
+  const log = document.getElementById('fnbCustDebugLog');
+  if (!log) return;
+  const L = (msg, color) => {
+    log.innerHTML += `<div style="color:${color||'#E6EDF3'}">${msg}</div>`;
+    log.scrollTop = log.scrollHeight;
+  };
+  log.innerHTML = '';
+  L('═══ BẮT ĐẦU TEST ' + new Date().toLocaleTimeString('vi-VN') + ' ═══', '#F39C12');
+
+  // Bước 1: Đọc menu từ /api/sheet proxy
+  L('<br>📋 Bước 1: Đọc menu từ /api/sheet...');
+  let gasItems = [];
+  try {
+    const t0  = Date.now();
+    const res = await fetch('/api/sheet?action=readFnbMenu&customerOnly=true&t=' + Date.now());
+    const ms  = Date.now() - t0;
+    const raw = await res.text();
+    L(`   → HTTP ${res.status} | ${ms}ms | raw: ${raw.substring(0,120)}`, '#8B949E');
+    if (!res.ok) throw new Error('HTTP ' + res.status + ': ' + raw.substring(0,80));
+    gasItems = JSON.parse(raw);
+    if (Array.isArray(gasItems)) {
+      const withImg  = gasItems.filter(x => x.img && x.img.startsWith('data:image'));
+      const withIcon = gasItems.filter(x => !x.img && x.icon);
+      L(`✅ readFnbMenu OK — ${gasItems.length} món | có ảnh: ${withImg.length} | chỉ icon: ${withIcon.length} — ${ms}ms`, '#2ECC71');
+    } else {
+      L(`⚠️ Proxy trả về không phải array: ${raw.substring(0,100)}`, '#F39C12');
+    }
+  } catch(e) {
+    L('❌ readFnbMenu FAIL: ' + e.message, '#E74C3C');
+    L('   → Kiểm tra SUPABASE_URL / SUPABASE_KEY đã set trong Vercel env vars', '#8B949E');
+  }
+
+  // Bước 2: So sánh với localStorage cache
+  L('<br>💾 Bước 2: So sánh với cache localStorage...');
+  try {
+    const cached = JSON.parse(localStorage.getItem('fnbItems') || '[]');
+    const ts     = parseInt(localStorage.getItem('fnbItemsTs') || '0');
+    const ageMin = Math.round((Date.now() - ts) / 60000);
+    L(`   → Cache: ${cached.length} món | tuổi: ${ageMin} phút trước`, '#8B949E');
+    if (gasItems.length > 0 && cached.length > 0) {
+      let imgMismatch = 0;
+      gasItems.forEach(gi => {
+        const ci = cached.find(x => x.id === gi.id);
+        if (!ci) return;
+        const gasHasImg   = !!(gi.img && gi.img.startsWith('data:image'));
+        const cacheHasImg = !!(ci.img && ci.img.startsWith('data:image'));
+        if (gasHasImg !== cacheHasImg) imgMismatch++;
+      });
+      if (imgMismatch === 0) {
+        L('✅ Cache và GAS khớp — ảnh nhất quán', '#2ECC71');
+      } else {
+        L(`⚠️ ${imgMismatch} món lệch ảnh giữa cache và GAS — app sẽ tự reload trong <60s`, '#F39C12');
+      }
+    } else if (cached.length === 0) {
+      L('⚠️ Cache rỗng — lần đầu load hoặc đã xóa localStorage', '#F39C12');
+    }
+  } catch(e) { L('❌ So sánh cache FAIL: ' + e.message, '#E74C3C'); }
+
+  // Bước 3: Kiểm tra submitFnbOrder
+  L('<br>📤 Bước 3: Kiểm tra submit order (dry-run)...');
+  try {
+    const testOrderId = 'debug_' + Date.now();
+    const t0  = Date.now();
+    const res = await fetch('/api/sheet?action=submitFnbOrder', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ court: '__DEBUG__', items: [], total: 0, note: '__debug_test__' })
+    });
+    const ms  = Date.now() - t0;
+    const raw = await res.text();
+    L(`   → HTTP ${res.status} | ${ms}ms | raw: ${raw.substring(0,120)}`, '#8B949E');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = JSON.parse(raw);
+    if (data.success) {
+      L(`✅ submitFnbOrder OK — ${ms}ms`, '#2ECC71');
+    } else {
+      L(`❌ submitFnbOrder lỗi: ${data.error || JSON.stringify(data)}`, '#E74C3C');
+    }
+  } catch(e) { L('❌ submitFnbOrder FAIL: ' + e.message, '#E74C3C'); }
+
+  L('<br>═══ KẾT THÚC TEST ═══', '#F39C12');
+  L('→ Nếu Bước 1 ❌: kiểm tra SUPABASE_URL / SUPABASE_KEY trong Vercel env vars', '#8B949E');
+  L('→ Nếu Bước 2 ❌: kiểm tra bảng fnb_orders trong Supabase có tồn tại không', '#8B949E');
+  L('→ Nếu menu lệch: xóa localStorage và F5 trang', '#8B949E');
+}
+</script>
+</body>
+</html>

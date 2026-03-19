@@ -1,0 +1,135 @@
+/**
+ * FNB Proxy — Supabase ONLY
+ * ⚡ Endpoint /api/sheet cho FNB customer app
+ * Actions: readJson, readFnbMenu, submitFnbOrder
+ */
+const https = require('https');
+
+const SB_URL = process.env.SUPABASE_URL || 'https://ehxykjfbkqolkxcahbzk.supabase.co';
+const SB_KEY = process.env.SUPABASE_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVoeHlramZia3FvbGt4Y2FoYnprIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM4OTI3OTIsImV4cCI6MjA4OTQ2ODc5Mn0.OphFvyvG500OVoXwCiY4y_7pbt24FUINGnQe7OJDM1U';
+
+const CORS = {
+  'Content-Type':                'application/json',
+  'Access-Control-Allow-Origin': '*',
+  'Cache-Control':               'no-store',
+};
+
+/** Generic Supabase REST request */
+function sbReq(path, method, body) {
+  return new Promise((resolve, reject) => {
+    if (!SB_URL || !SB_KEY) return reject(new Error('Supabase env vars chưa được cấu hình'));
+    const bodyStr = body ? JSON.stringify(body) : null;
+    const urlObj  = new URL(SB_URL + '/rest/v1/' + path);
+    const headers = {
+      'apikey':        SB_KEY,
+      'Authorization': 'Bearer ' + SB_KEY,
+      'Content-Type':  'application/json',
+      'Prefer':        'return=representation',
+    };
+    if (bodyStr) headers['Content-Length'] = Buffer.byteLength(bodyStr);
+    const req = https.request({
+      hostname: urlObj.hostname,
+      path:     urlObj.pathname + urlObj.search,
+      method:   method || 'GET',
+      headers,
+    }, (res) => {
+      let data = '';
+      res.on('data', c => data += c);
+      res.on('end', () => {
+        if (res.statusCode >= 400) return reject(new Error('SB ' + res.statusCode + ': ' + data.slice(0,200)));
+        try { resolve(data ? JSON.parse(data) : null); } catch(e) { resolve(data); }
+      });
+    });
+    req.on('error', reject);
+    if (bodyStr) req.write(bodyStr);
+    req.end();
+  });
+}
+
+module.exports = async function(req, res) {
+  if (req.method === 'OPTIONS') {
+    Object.entries(CORS).forEach(([k,v]) => res.setHeader(k,v));
+    return res.status(200).end();
+  }
+
+  Object.entries(CORS).forEach(([k,v]) => res.setHeader(k,v));
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+
+  const url     = new URL(req.url, 'http://' + (req.headers.host || 'localhost'));
+  const params  = {};
+  url.searchParams.forEach((v, k) => { params[k] = v; });
+
+  // Parse body
+  let body = {};
+  if (req.method === 'POST') {
+    const chunks = [];
+    for await (const chunk of req) chunks.push(Buffer.from(chunk));
+    const raw = chunks.length ? Buffer.concat(chunks).toString('utf8') : null;
+    if (raw) {
+      try { body = JSON.parse(raw); } catch(_) {
+        try { body = Object.fromEntries(new URLSearchParams(raw)); } catch(_) {}
+      }
+    }
+  }
+  const all    = { ...body, ...params };
+  const action = all.action || 'readJson';
+
+  try {
+
+    // ── READ BOOKINGS (dùng cho xác định sân đang chơi) ──
+    if (action === 'readJson' || action === 'read') {
+      const date = all.date || new Date().toLocaleDateString('vi-VN', {
+        day: '2-digit', month: '2-digit', year: 'numeric'
+      }).split('/').reverse().join('-');
+
+      const rows = await sbReq('bookings?date=eq.' + encodeURIComponent(date) + '&status=neq.cancelled&select=court,start_time,hours,status&order=created_at.desc');
+      const bookings = (rows || []).map(r => ({
+        court:     r.court      || '',
+        startHour: r.start_time || '',
+        duration:  Number(r.hours) || 1,
+        status:    r.status     || '',
+      }));
+      return res.status(200).json({ bookings, ts: Date.now(), source: 'supabase' });
+    }
+
+    // ── READ FNB MENU ──
+    if (action === 'readFnbMenu') {
+      const customerOnly = all.customerOnly === 'true';
+      const filter = customerOnly ? 'available=eq.true&' : '';
+      const rows = await sbReq('fnb_menu?' + filter + 'order=category.asc,name.asc');
+      const items = (rows || []).map(r => ({
+        id:     r.id,
+        name:   r.name,
+        price:  Number(r.price) || 0,
+        cat:    r.category || 'other',
+        icon:   '📦',
+        img:    r.image_url || '',
+        active: r.available !== false,
+      }));
+      return res.status(200).json(items);
+    }
+
+    // ── SUBMIT FNB ORDER ──
+    if (action === 'submitFnbOrder') {
+      let items = all.items;
+      if (typeof items === 'string') { try { items = JSON.parse(items); } catch(_) { items = []; } }
+      const row = {
+        booking_id: all.bookingId || null,
+        items:      items          || [],
+        total:      Number(all.total) || 0,
+        status:     'pending',
+        court:      String(all.court || ''),
+        note:       String(all.note  || ''),
+      };
+      const result = await sbReq('fnb_orders', 'POST', row);
+      return res.status(200).json({ success: true, data: result, source: 'supabase' });
+    }
+
+    return res.status(400).json({ error: 'Unknown action: ' + action });
+
+  } catch(err) {
+    console.error('[fnb/api/sheet]', action, err.message);
+    return res.status(500).json({ error: err.message });
+  }
+};

@@ -1,0 +1,7 @@
+{
+  "name": "pickleball-fnb",
+  "version": "3.0.0",
+  "description": "FNB app - Supabase via /api/sheet proxy, no GAS",
+  "engines": { "node": "22.x" },
+  "dependencies": {}
+}
